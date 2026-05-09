@@ -1,0 +1,30 @@
+services:
+  webserver:
+    build: ./web
+    container_name: web_server_secure
+    networks:
+      lab_network:
+        ipv4_address: 172.20.0.10
+
+  client:
+    image: alpine:3.22
+    container_name: client_machine_secure
+    volumes:
+      - ./client/root.crt:/root.crt
+    command: sh -c "apk add --no-cache curl && tail -f /dev/null"
+    networks:
+      lab_network:
+        ipv4_address: 172.20.0.20
+
+  monitor:
+    build: ./monitor
+    container_name: monitor_machine_secure
+    # Shares the webserver network stack to capture its HTTPS traffic
+    network_mode: "service:webserver"
+
+networks:
+  lab_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24

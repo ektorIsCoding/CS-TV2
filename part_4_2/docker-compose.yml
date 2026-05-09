@@ -1,0 +1,18 @@
+services:
+  root_ca:
+    build: ./root-ca
+    container_name: root_ca
+    volumes:
+      - ./shared_pki:/pki
+
+  sub_ca_1:
+    build: ./sub-ca
+    container_name: sub_ca_1
+    volumes:
+      - ./shared_pki:/pki
+
+  sub_ca_2:
+    build: ./sub-ca
+    container_name: sub_ca_2
+    volumes:
+      - ./shared_pki:/pki

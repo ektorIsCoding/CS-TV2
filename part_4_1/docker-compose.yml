@@ -1,0 +1,30 @@
+services:
+  webserver:
+    build: ./web
+    container_name: web_server
+    networks:
+      lab_network:
+        ipv4_address: 172.20.0.10
+
+  client:
+    image: alpine:3.22
+    container_name: client_machine
+    command: sh -c "apk add --no-cache curl && tail -f /dev/null"
+    networks:
+      lab_network:
+        ipv4_address: 172.20.0.20
+
+  monitor:
+    build: ./monitor
+    container_name: monitor_machine
+    # To capture traffic of other containers, monitor needs broad access
+    network_mode: "service:webserver" 
+    depends_on:
+      - webserver
+
+networks:
+  lab_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24

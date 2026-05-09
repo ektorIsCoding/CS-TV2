@@ -1,0 +1,49 @@
+services:
+  # Represents an external user or attacker
+  internet_client:
+    image: alpine:3.22
+    container_name: internet_client
+    cap_add:
+      - NET_ADMIN # Allows the container to manipulate network settings
+    networks:
+      - public_net
+    command: sh -c "apk add --no-cache curl nmap && tail -f /dev/null"
+
+  # The Web Server living in the DMZ
+  webserver:
+    build: ./web
+    container_name: web_server_dmz
+    cap_add:
+      - NET_ADMIN # Allows the container to manipulate network settings
+    networks:
+      - dmz_net
+    # Port 5000 is exposed to the DMZ network
+
+  # A sensitive node on the private network
+  internal_node:
+    image: alpine:3.22
+    container_name: internal_node
+    cap_add:
+      - NET_ADMIN # Allows the container to manipulate network settings
+    networks:
+      - internal_net
+    command: sh -c "tail -f /dev/null"
+
+  # The Firewall/Gateway container
+  firewall:
+    image: alpine:3.22
+    container_name: network_firewall
+    privileged: true # Required to manipulate iptables
+    networks:
+      - public_net
+      - dmz_net
+      - internal_net
+    command: sh -c "apk add --no-cache iptables && tail -f /dev/null"
+
+networks:
+  public_net:
+    driver: bridge
+  dmz_net:
+    driver: bridge
+  internal_net:
+    driver: bridge
